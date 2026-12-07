@@ -13,4 +13,17 @@ void main() {
       expect(ArMath.deltaAngle(10, 350), 20);
     });
   });
+
+  group('ArMath camera FOV helpers', () {
+    test('derives vertical FOV from the current screen aspect ratio', () {
+      final squareVerticalFov =
+          ArMath.verticalFovFromAspectRatio(65, 1);
+      final landscapeVerticalFov =
+          ArMath.verticalFovFromAspectRatio(65, 16 / 9);
+
+      expect(squareVerticalFov, closeTo(65, 0.001));
+      expect(landscapeVerticalFov, lessThan(squareVerticalFov));
+      expect(landscapeVerticalFov, inInclusiveRange(38, 40));
+    });
+  });
 }

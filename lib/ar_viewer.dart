@@ -203,49 +203,10 @@ class _ArViewerState extends State<ArViewer> {
     // iPhone: ~65° orizzontale, Android varia da 60-75°
     double baseFOv = 65.0;
 
-    // Se disponibile, usa i dati reali della fotocamera
-    if (widget.cameraController != null &&
-        widget.cameraController!.value.isInitialized) {
-      try {
-        // Prova ad ottenere FOV reale se disponibile nel futuro
-        // Per ora usa valori più precisi basati sulla risoluzione
-        final previewSize = widget.cameraController!.value.previewSize!;
-
-        // Considera l'orientamento per calcolare l'aspect ratio corretto
-        double aspectRatio;
-        if (orientation == NativeDeviceOrientation.landscapeLeft ||
-            orientation == NativeDeviceOrientation.landscapeRight) {
-          // In landscape, inverti le dimensioni del preview
-          aspectRatio = previewSize.height / previewSize.width;
-        } else {
-          // In portrait, usa le dimensioni normali
-          aspectRatio = previewSize.width / previewSize.height;
-        }
-
-        // Adatta il FOV in base all'aspect ratio della fotocamera
-        baseFOv = 60.0 + (aspectRatio - 0.75) * 20.0; // Adattamento dinamico
-        baseFOv = baseFOv.clamp(55.0, 75.0); // Limita a valori ragionevoli
-      } catch (e) {
-        // Fallback ai valori di default
-        baseFOv = 65.0;
-      }
-    }
-
-    // Calcola l'aspect ratio dello schermo attuale
+    // Derive both fields of view from the current screen aspect ratio.
     final screenAspectRatio = width / height;
-
-    if (orientation == NativeDeviceOrientation.landscapeLeft ||
-        orientation == NativeDeviceOrientation.landscapeRight) {
-      hFov = baseFOv;
-      // Calcola vFov basato sull'aspect ratio reale dello schermo
-      vFov =
-          (2 * atan(tan((hFov / 2).toRadians) / screenAspectRatio)).toDegrees;
-    } else {
-      // In modalità portrait, il FOV verticale è tipicamente minore
-      vFov = baseFOv * 0.75; // Ridotto per modalità portrait
-      hFov =
-          (2 * atan(tan((vFov / 2).toRadians) * screenAspectRatio)).toDegrees;
-    }
+    hFov = baseFOv;
+    vFov = ArMath.verticalFovFromAspectRatio(hFov, screenAspectRatio);
 
     arStatus.hFov = hFov;
     arStatus.vFov = vFov;
