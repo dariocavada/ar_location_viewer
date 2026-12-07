@@ -35,6 +35,7 @@ Where primary goal is the visibility of all POIs.
 * Tracks user movement and updates visible annotations
 * Fully customisable annotation view
 * Supports all rotations
+* Built-in radar widget to locate POIs outside the current camera view
 
 
 ### Basic usage

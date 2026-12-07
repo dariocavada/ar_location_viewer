@@ -27,6 +27,8 @@ class ArViewer extends StatefulWidget {
     this.paddingOverlap = 5,
     this.yOffsetOverlap,
     this.tooFarAnnotationsMessage = 'No annotations visible',
+    this.showRadarWidget = true,
+    this.radarSize = 120,
     required this.minDistanceReload,
     this.cameraController,
   });
@@ -49,6 +51,8 @@ class ArViewer extends StatefulWidget {
   final double minDistanceReload;
   final CameraController? cameraController;
   final String tooFarAnnotationsMessage;
+  final bool showRadarWidget;
+  final double radarSize;
 
   @override
   State<ArViewer> createState() => _ArViewerState();
@@ -146,6 +150,8 @@ class _ArViewerState extends State<ArViewer> {
                       ),
                     ),
                   ),
+                if (widget.showRadarWidget && widget.annotations.isNotEmpty)
+                  _buildRadar(arSensor.heading),
               ],
             );
           }
@@ -189,6 +195,87 @@ class _ArViewerState extends State<ArViewer> {
 
   Widget loading() {
     return const Center(child: CircularProgressIndicator());
+  }
+
+  Widget _buildRadar(double heading) {
+    final size = widget.radarSize;
+    final center = size / 2;
+    final radius = (size / 2) - 14;
+    final annotations = widget.annotations
+        .where(
+          (annotation) =>
+              annotation.distanceFromUser > 0 &&
+              annotation.distanceFromUser < widget.maxVisibleDistance,
+        )
+        .toList();
+
+    return Positioned(
+      right: 16,
+      bottom: 16,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.45),
+          borderRadius: BorderRadius.circular(size / 2),
+          border: Border.all(color: Colors.white.withOpacity(0.65)),
+        ),
+        child: Stack(
+          children: [
+            Center(
+              child: Container(
+                width: radius * 2,
+                height: radius * 2,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white70),
+                ),
+              ),
+            ),
+            Positioned(
+              left: center - 3,
+              top: center - 3,
+              child: Container(
+                width: 6,
+                height: 6,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+            ...annotations.map((annotation) {
+              final radarPoint = ArMath.projectToRadar(
+                targetBearing: annotation.azimuth,
+                heading: heading,
+                distance: annotation.distanceFromUser,
+                maxDistance: widget.maxVisibleDistance,
+                radius: radius,
+              );
+              return Positioned(
+                left: center + radarPoint.x - 4,
+                top: center + radarPoint.y - 4,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: annotation.isVisible
+                        ? Colors.greenAccent
+                        : Colors.orangeAccent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              );
+            }),
+            Positioned(
+              left: center - 1,
+              top: 8,
+              child: Container(width: 2, height: 12, color: Colors.white),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _calculateFOV(

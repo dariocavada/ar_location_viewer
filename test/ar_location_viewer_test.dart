@@ -13,4 +13,54 @@ void main() {
       expect(ArMath.deltaAngle(10, 350), 20);
     });
   });
+
+  group('ArMath radar projection', () {
+    test('projects a point straight ahead to the top of radar', () {
+      final point = ArMath.projectToRadar(
+        targetBearing: 0,
+        heading: 0,
+        distance: 100,
+        maxDistance: 100,
+        radius: 50,
+      );
+
+      expect(point.x, closeTo(0, 0.0001));
+      expect(point.y, closeTo(-50, 0.0001));
+    });
+
+    test('projects a point to the left when bearing is left of heading', () {
+      final point = ArMath.projectToRadar(
+        targetBearing: 0,
+        heading: 90,
+        distance: 50,
+        maxDistance: 100,
+        radius: 50,
+      );
+
+      expect(point.x, closeTo(-25, 0.0001));
+      expect(point.y, closeTo(0, 0.0001));
+    });
+
+    test('returns center when radius or max distance are invalid', () {
+      final zeroRadius = ArMath.projectToRadar(
+        targetBearing: 0,
+        heading: 0,
+        distance: 100,
+        maxDistance: 100,
+        radius: 0,
+      );
+      final zeroDistance = ArMath.projectToRadar(
+        targetBearing: 0,
+        heading: 0,
+        distance: 100,
+        maxDistance: 0,
+        radius: 50,
+      );
+
+      expect(zeroRadius.x, 0);
+      expect(zeroRadius.y, 0);
+      expect(zeroDistance.x, 0);
+      expect(zeroDistance.y, 0);
+    });
+  });
 }
