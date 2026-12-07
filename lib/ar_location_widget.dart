@@ -19,6 +19,8 @@ class ArLocationWidget extends StatefulWidget {
     this.accessory,
     this.minDistanceReload = 50,
     this.tooFarAnnotationsMessage = 'No annotations visible',
+    this.showRadarWidget = true,
+    this.radarSize = 120,
   });
 
   ///List of POIs
@@ -60,6 +62,12 @@ class ArLocationWidget extends StatefulWidget {
   ///Message when annotations are too far
   final String tooFarAnnotationsMessage;
 
+  ///Show built-in radar widget
+  final bool showRadarWidget;
+
+  ///Radar widget size
+  final double radarSize;
+
   @override
   State<ArLocationWidget> createState() => _ArLocationWidgetState();
 }
@@ -100,6 +108,8 @@ class _ArLocationWidgetState extends State<ArLocationWidget> {
             minDistanceReload: widget.minDistanceReload,
             cameraController: cameraController,
             tooFarAnnotationsMessage: widget.tooFarAnnotationsMessage,
+            showRadarWidget: widget.showRadarWidget,
+            radarSize: widget.radarSize,
           ),
         if (widget.accessory != null) widget.accessory!,
       ],

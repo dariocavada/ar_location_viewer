@@ -1,3 +1,6 @@
+## Unreleased
+* Added a built-in radar widget in the AR view to show POI direction when annotations are off-screen.
+
 ## 4.0.0
 * Added Swift Package Manager support while retaining CocoaPods compatibility.
 * Migrated the example iOS app to Swift Package Manager and the UIScene lifecycle.

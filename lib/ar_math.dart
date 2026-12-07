@@ -137,4 +137,26 @@ class ArMath {
     }
     return pitch;
   }
+
+  static Point<double> projectToRadar({
+    required double targetBearing,
+    required double heading,
+    required double distance,
+    required double maxDistance,
+    required double radius,
+  }) {
+    if (radius <= 0 || maxDistance <= 0) {
+      return const Point<double>(0, 0);
+    }
+
+    final delta = deltaAngle(targetBearing, heading);
+    final angleInRadians = (delta - 90).toRadians;
+    final normalizedDistance = (distance / maxDistance).clamp(0.0, 1.0);
+    final scaledRadius = radius * normalizedDistance;
+
+    return Point<double>(
+      cos(angleInRadians) * scaledRadius,
+      sin(angleInRadians) * scaledRadius,
+    );
+  }
 }
