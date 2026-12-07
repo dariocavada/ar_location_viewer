@@ -6,6 +6,18 @@ import 'package:native_device_orientation/native_device_orientation.dart';
 import 'package:vector_math/vector_math_64.dart';
 
 class ArMath {
+  static double verticalFovFromAspectRatio(
+    double horizontalFov,
+    double screenAspectRatio,
+  ) {
+    return 2 *
+        atan(
+          tan(horizontalFov * pi / 360) / screenAspectRatio,
+        ) *
+        180 /
+        pi;
+  }
+
   ///Normalizes degree to 0-360
   static double normalizeDegree(double degree) {
     var degreeNormalized = degree % 360;
